@@ -23,7 +23,7 @@ two browser tabs can be two different people talking to each other.
 ## Where it runs
 
 protokit is the prototype of [LiteStack](https://github.com/uxname/LiteStack), a
-submodule of its meta-repo; the prototype is `prototype/` here. You need Node.js 26.12.1+:
+submodule of its meta-repo; the prototype is `prototype/` here. You need Node.js 26.15.1+:
 
 ```bash
 git clone --recurse-submodules https://github.com/uxname/LiteStack

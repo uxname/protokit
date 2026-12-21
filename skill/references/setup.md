@@ -4,7 +4,7 @@ Work from the project's root. Each step ends in something you can check.
 
 ## 1. Tools
 
-- Node.js 26.12.1+.
+- Node.js 26.15.1+.
 - Pick the product's language: `LANG` in `prototype/src/spec/lang.ts` (`"ru"` gives a
   Russian panel and browser locale, anything else English); the screens are written in it.
 
