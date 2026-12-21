@@ -1,11 +1,9 @@
-// docc: auth#^AUT-1@mvg9 ~vvva
-
 import { Navigate, useNavigate } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { type FC, type FormEvent, useState } from "react";
 import { useMutation } from "urql";
 import { SignInDocument } from "@/generated/graphql";
-import { errorText, Req, useSession } from "@/kit";
+import { errorText, useSession } from "@/kit";
 import { Button } from "@/ui/button";
 import {
   Card,
@@ -59,46 +57,42 @@ export const SignIn: FC = () => {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Req to="auth#^AUT-1">
-            <form onSubmit={submit} noValidate>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="email">Email</FieldLabel>
-                  <Input
-                    id="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </Field>
-                <Field data-invalid={Boolean(error) || undefined}>
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    aria-invalid={Boolean(error) || undefined}
-                    aria-describedby={error ? "password-error" : undefined}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  {error && (
-                    <FieldError id="password-error">{error}</FieldError>
-                  )}
-                </Field>
-                <Button
-                  type="submit"
-                  className="w-full"
-                  disabled={fetching || !email || !password}
-                >
-                  {fetching && <Spinner />} Sign in
-                </Button>
-              </FieldGroup>
-            </form>
-          </Req>
+          <form onSubmit={submit} noValidate>
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </Field>
+              <Field data-invalid={Boolean(error) || undefined}>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  aria-invalid={Boolean(error) || undefined}
+                  aria-describedby={error ? "password-error" : undefined}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                {error && <FieldError id="password-error">{error}</FieldError>}
+              </Field>
+              <Button
+                type="submit"
+                className="w-full"
+                disabled={fetching || !email || !password}
+              >
+                {fetching && <Spinner />} Sign in
+              </Button>
+            </FieldGroup>
+          </form>
         </CardContent>
       </Card>
     </div>

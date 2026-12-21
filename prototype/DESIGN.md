@@ -62,7 +62,7 @@ Radii stay the same in both themes.
 
 ## Layout
 
-- **Platform from the documents.** "Phone", "PWA", "mobile" → design 390 px first:
+- **Platform from the description.** "Phone", "PWA", "mobile" → design 390 px first:
   bottom navigation (up to 5 items) or list → detail, large tap targets. Otherwise
   desktop first. Both widths always work.
 - **Product frame.** A header with the product name and, in a product with sign-in,
@@ -110,7 +110,7 @@ deadline state — so every rule appears on some screenshot.
 - Visible focus everywhere: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring` (the primitives have it). Solid, not `ring-ring/50`: at half strength the ring falls under the 3:1 contrast WCAG 2.2 AA asks of a focus mark.
 - Menu items are 44 px tall on a touch screen (`pointer-coarse:min-h-11`, in the primitive): a finger needs the room a mouse does not.
 - The skip button of `AppShell` ("Skip to content", at least 24 px tall, in the
-  documents' language) moves the focus to `#content`; a `href="#content"` link would
+  product's language) moves the focus to `#content`; a `href="#content"` link would
   change the hash route. One `<main>`; one `<h1>` per screen, no skipped levels.
 - Every icon-only control has an `aria-label`; `aria-label` only on elements with a role (on a `span`, use `sr-only` text).
 - Anything clickable is a `<button>` or a link.
@@ -118,7 +118,7 @@ deadline state — so every rule appears on some screenshot.
 
 ## Copy
 
-- One language — the documents' (`lang` in `docc.json`). Screens are written as
+- One language — the product's (`LANG` in `src/spec/lang.ts`). Screens are written as
   plain strings in it; no message files.
 - The product's voice: short, a verb on a button ("Sign in", "Send"), an error says
   what happened and what to do. No jargon, no service words ("prototype", "test",

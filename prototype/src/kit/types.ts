@@ -32,8 +32,6 @@ export interface ProtoEvent<Db> {
   title: string;
   /** Shown in the panel's «Мир» section; false for events only letters trigger. */
   panel: boolean;
-  /** docc target the event implements, for the panel's link. */
-  doc?: string;
   /** Returns a line the panel shows after the event ran. */
   run: (
     ctx: ProtoCtx<Db>,

@@ -1,32 +1,20 @@
 # Git hooks. There is no CI: these hooks are the whole gate (LiteStack meta ADR-0001).
-# The checks read docc.json from the parent folder — the LiteStack meta root — so every
-# command first looks for ../docc.json; a clone of this repository alone has none and
-# skips them (README.md, "Where it runs").
 #
 # Installed by LiteStack's scripts/setup.sh with the meta's own lefthook binary; this
 # repository has no package.json at its root.
 
 pre-commit:
   commands:
-    docs:
-      # This repository's tags agree with the documents (DOC209, DOC402), this change
-      # leaves no requirement without its last tag (DOC404), and every screen and rule
-      # file of the prototype is tagged. Only this repository's files: an unfinished
-      # edit elsewhere does not block it — the meta's hook checks the whole project.
-      run: sh -c 'if [ -f ../docc.json ]; then kit=$(pwd); cd .. && docc check "${kit##*/}" --max-warnings 0 && node "$kit/skill/scripts/check-sync.mjs"; fi'
-    check-sync-selftest:
-      glob: "skill/scripts/check-sync*.mjs"
-      run: node skill/scripts/check-sync.test.mjs
     compose:
       # The compose file and the image recipe parse (no build: that needs the network).
       glob: "{docker-compose.yml,prototype/Dockerfile,prototype/.dockerignore}"
       run: sh -c 'if command -v docker >/dev/null 2>&1; then docker compose config -q; else echo "docker not installed — skipping compose check"; fi'
     check:
-      # The docs index, GraphQL types, Biome, TypeScript.
-      run: sh -c 'if [ -f ../docc.json ]; then cd prototype && npm run check; fi'
+      # GraphQL types, routes, Biome, TypeScript.
+      run: sh -c 'cd prototype && npm run check'
 
 pre-push:
   commands:
     e2e:
       # The kit's smoke checks and the product's paths in a browser, with screenshots.
-      run: sh -c 'if [ -f ../docc.json ]; then cd prototype && npm run test:e2e; fi'
+      run: sh -c 'cd prototype && npm run test:e2e'

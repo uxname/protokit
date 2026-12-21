@@ -1,15 +1,12 @@
 # Setting up a prototype
 
-Work from the documents' root (next to `docc.json`). Each step ends in something you
-can check.
+Work from the project's root. Each step ends in something you can check.
 
 ## 1. Tools
 
-- Node.js 26.12.1+ and `docc` 0.9.0+ on `PATH` (`docc --version`; older: `docc update`). No docc:
-  `curl -fsSL https://raw.githubusercontent.com/uxname/docc/main/install.sh | sh`
-  (Windows: `irm https://raw.githubusercontent.com/uxname/docc/main/install.ps1 | iex`).
-- `docc.json` has `"lang"` — the documents' language. The panel speaks it (`ru`
-  gives a Russian panel, anything else English) and the screens are written in it.
+- Node.js 26.12.1+.
+- Pick the product's language: `LANG` in `prototype/src/spec/lang.ts` (`"ru"` gives a
+  Russian panel and browser locale, anything else English); the screens are written in it.
 
 ## 2. The kit
 
@@ -18,19 +15,14 @@ npx -y degit uxname/protokit/prototype prototype
 cd prototype && npm install --no-audit --no-fund
 ```
 
-Add to `../docc.json`: `"trace": {"scan": ["prototype/src/**", "prototype/schema.graphql"]}`.
-
 ## 3. Replace the starting screens
 
-The kit arrives with LiteStack's starting prototype, the smallest one that runs: a home
-page (`src/screens/Home.tsx`) and a sign-in page (`src/screens/SignIn.tsx`), tied to
-LiteStack's paragraphs about sign-in (`auth#^…`), a one-person world in `src/spec` and two
-paths in `tests/journeys.spec.ts`. In LiteStack and a product made from it, grow the
-prototype from here. In another project the tags point at paragraphs it does not have
-(DOC401): rewrite those two screens, `src/spec`, `schema.graphql`, `src/graphql/*` and the
-paths for your own documents. A larger reference — sign-up with a code, two people in two
-tabs, a world event — is the "Family chat" demo in the protokit history, last in commit
-`c3d7c9a`.
+The kit arrives with a starting prototype, the smallest one that runs: a home page
+(`src/screens/Home.tsx`) and a sign-in page (`src/screens/SignIn.tsx`), a one-person
+world in `src/spec` and two paths in `tests/journeys.spec.ts`. Rewrite those two
+screens, `src/spec`, `schema.graphql`, `src/graphql/*` and the paths for your product. A
+larger reference — sign-up with a code, two people in two tabs, a world event — is the
+"Family chat" demo in the protokit history, last in commit `c3d7c9a`.
 
 Keep the kit: `src/kit`, `src/ui`, `src/lib/cn.ts`, `src/main.tsx`, `src/index.css`,
 `scripts/`, `tests/helpers.ts`, `tests/smoke.spec.ts`, configs, `DESIGN.md`.
@@ -42,12 +34,11 @@ Keep the kit: `src/kit`, `src/ui`, `src/lib/cn.ts`, `src/main.tsx`, `src/index.c
 | File | Exports |
 |---|---|
 | `model.ts` | `Db` — everything the server holds; `DB_VERSION` — raise it whenever `Db` changes shape (a field added, renamed, retyped): a world a browser saved by the older shape is replaced by a fresh `seed()`, not shown half-empty; `Ctx = ProtoCtx<Db>` (`import type` from `@/kit`) |
-| `world.ts` | `seed(): Db` — the starting world (empty, when the documents start from nothing); `people(db): Person[]` — whom «People» lists (`note`: email, password, whatever the person holds — a line per item), `[]` in a product without sign-in; `EVENTS: Record<id, ProtoEvent<Db>>` — world events |
+| `world.ts` | `seed(): Db` — the starting world (empty, when the product starts from nothing); `people(db): Person[]` — whom «People» lists (`note`: email, password, whatever the person holds — a line per item), `[]` in a product without sign-in; `EVENTS: Record<id, ProtoEvent<Db>>` — world events |
 | `resolvers.ts` | `resolvers` — root fields of `Query` and `Mutation`; sign-in returns `ctx.tokenFor(id)`. None in a product without a server |
-| `rules.ts` | the documents' rules; among them, with a server, `OFFLINE_READS` — which reads answer offline: `true` all (the documents promise reading offline: the app keeps a local copy), `false` none (only what is loaded stays), or `(operation) => boolean` when some reads need the server (checking an invitation code, say) |
-| `not-shown.ts` | `NOT_SHOWN: { to, why }[]` with tags above the list |
-| `docs.ts` | `DOCS_TARGET.docspace` — `{ url, projectId }` or `null` (links open `docs.html`) |
-| `index.ts` | re-exports all of it |
+| `rules.ts` | the product's rules; among them, with a server, `OFFLINE_READS` — which reads answer offline: `true` all (the product promises reading offline: the app keeps a local copy), `false` none (only what is loaded stays), or `(operation) => boolean` when some reads need the server (checking an invitation code, say) |
+| `lang.ts` | `LANG` — the product's language, `"en"` or `"ru"` |
+| `index.ts` | re-exports the rest |
 
 - Rules take time from `@/kit/clock` (`now`) — by that path, not through `@/kit`: the
   kit's index imports `@/spec` itself.
@@ -69,7 +60,7 @@ Keep the kit: `src/kit`, `src/ui`, `src/lib/cn.ts`, `src/main.tsx`, `src/index.c
 
 ### A product without sign-in, or without a server
 
-The starting prototype has both; a product whose documents have neither drops them —
+The starting prototype has both; a product whose description has neither drops them —
 the kit runs without:
 
 - **No sign-in** (no accounts): `people()` returns `[]` — the panel drops «People», the
@@ -85,7 +76,7 @@ the kit runs without:
 ## 5. Generate and check
 
 ```bash
-npm run check        # docs index, GraphQL types, Biome, TypeScript
+npm run check        # GraphQL types, routes, Biome, TypeScript
 npm run test:e2e     # builds, serves, runs the panel checks and the paths
 ```
 
@@ -124,26 +115,17 @@ screens and paths were already accepted.
    the panel, service pages, the theme switch, comments, SSR settings, message files.
 2. Files the kit's `.gitignore` ignores but git still tracks (`src/generated/*` and the
    like): `git rm --cached` them.
-3. Tags and regions keep their hashes and prints on the way; a print that breaks means
-   the code changed on the way — read both sides as for DOC402.
-4. A project of the old docc format (named anchors, `docc.lock`) is converted first:
-   `docc migrate` from the root — it gives codes, rewrites links, tags and `Req` targets,
-   adds hashes and prints. It is a script, not a review: commit it alone, then go on.
 
 ## Pitfalls
 
 - **Hash routing.** The built prototype opens from any static host (`npm run build` →
-  `dist/`, including `docs.html`). Links are `<Link to="/path">`; tests open screens
+  `dist/`). Links are `<Link to="/path">`; tests open screens
   with `go(page, "/path")`, never `page.goto("/path")`.
 - **`.gitignore` hides files from Tailwind.** Tailwind v4 generates classes only from
   files git does not ignore: a bare `screens` line also hides `src/screens`, and its
   styles silently vanish from the build. Anchor such patterns: `/screens`.
 - **Screenshots live in `screens/`**, not `test-results/`: Playwright empties
   `test-results/` on every run, a partial one included.
-- **A tag in JSX** `{/* docc: … */}` is invisible to docc — `//` lines only.
-- **`docc compile` and `docc build` exit 1 while stale hashes stand**, yet print their
-  output; `scripts/proto-docc.mjs` accounts for it.
-- **`npm run lint:fix` before writing prints** — formatting changes the code.
 - **Two ways to change the token.** The product's sign-in and sign-out use
   `useSession.setToken`: screens keep their state, so a flow can sign in and go on.
   The panel's «People» uses `switchTo`: another person, so the kit remounts the screens.

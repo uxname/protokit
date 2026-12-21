@@ -1,4 +1,4 @@
-import { BookOpen, FlaskConical, X } from "lucide-react";
+import { FlaskConical, X } from "lucide-react";
 import {
   type FC,
   type PointerEvent as ReactPointerEvent,
@@ -12,14 +12,12 @@ import { Button } from "@/ui/button";
 import { t } from "../i18n";
 import { accountOf, useSession } from "../session";
 import { useWorld } from "../world";
-import { DocsLayer, useDocsMode } from "./DocsLayer";
 import { Inbox } from "./Inbox";
 import { People } from "./People";
-import { Requirements } from "./Requirements";
 import { Avatar } from "./ui";
 import { World } from "./World";
 
-const TABS = ["people", "inbox", "world", "reqs"] as const;
+const TABS = ["people", "inbox", "world"] as const;
 type Tab = (typeof TABS)[number];
 
 /**
@@ -79,14 +77,12 @@ const drag = (
 
 /**
  * The prototype's own controls, outside the product: whose eyes this tab takes, the mail
- * the outside world delivered, the world itself (time, network, events, theme) and the
- * requirements behind the screen. Folded into a narrow tab on the left edge by default.
+ * the outside world delivered and the world itself (time, network, events, theme).
+ * Folded into a narrow tab on the left edge by default.
  * The same in every project: a project configures it through src/spec only.
  */
 export const ProtoPanel: FC = () => {
   const [open, setOpen] = useState(false);
-  const docsMode = useDocsMode((s) => s.on);
-  const setDocsMode = useDocsMode((s) => s.set);
   const db = useWorld((s) => s.db);
   // A product without sign-in lists nobody: no «People», every tab is the device's owner.
   const tabs = TABS.filter((id) => id !== "people" || people(db).length > 0);
@@ -163,121 +159,107 @@ export const ProtoPanel: FC = () => {
       };
 
   return (
-    <>
-      <DocsLayer />
-      <div
-        data-proto-panel
-        ref={box}
-        className={cn(
-          "fixed z-[80] font-sans",
-          open && !panelAt && "bottom-4 left-4",
-        )}
-        style={open ? (panelAt ?? undefined) : tabAt}
-      >
-        {open ? (
-          <div
-            role="dialog"
-            aria-label={t.panel}
-            className="flex max-h-[min(640px,calc(100dvh-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl"
+    <div
+      data-proto-panel
+      ref={box}
+      className={cn(
+        "fixed z-[80] font-sans",
+        open && !panelAt && "bottom-4 left-4",
+      )}
+      style={open ? (panelAt ?? undefined) : tabAt}
+    >
+      {open ? (
+        <div
+          role="dialog"
+          aria-label={t.panel}
+          className="flex max-h-[min(640px,calc(100dvh-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl"
+        >
+          {/* The header is the handle: the panel goes wherever it is out of the way. */}
+          <header
+            onPointerDown={dragPanel}
+            className="flex cursor-grab touch-none items-center justify-between gap-2 border-b py-2 pr-2 pl-4 select-none active:cursor-grabbing"
           >
-            {/* The header is the handle: the panel goes wherever it is out of the way. */}
-            <header
-              onPointerDown={dragPanel}
-              className="flex cursor-grab touch-none items-center justify-between gap-2 border-b py-2 pr-2 pl-4 select-none active:cursor-grabbing"
-            >
-              <span className="flex items-center gap-2 text-sm font-semibold">
-                <FlaskConical className="size-4 text-primary" /> {t.panelTitle}
-              </span>
-              <span className="flex items-center gap-1">
-                <Button
-                  size="icon-sm"
-                  variant={docsMode ? "secondary" : "ghost"}
-                  aria-label={t.docsMode}
-                  aria-pressed={docsMode}
-                  title={t.docsMode}
-                  onClick={() => setDocsMode(!docsMode)}
-                >
-                  <BookOpen />
-                </Button>
-                <Button
-                  size="icon-sm"
-                  variant="ghost"
-                  aria-label={t.fold}
-                  onClick={() => setOpen(false)}
-                >
-                  <X />
-                </Button>
-              </span>
-            </header>
-            <nav
-              className={cn(
-                "grid gap-1 border-b p-1.5",
-                tabs.length === 4 ? "grid-cols-4" : "grid-cols-3",
-              )}
-              aria-label={t.sections}
-            >
-              {tabs.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={tab === id}
-                  onClick={() => setTab(id)}
-                  className={cn(
-                    "relative rounded-md px-1 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
-                    tab === id
-                      ? "bg-accent text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {t.tabs[id]}
-                  {id === "inbox" && unread > 0 && (
-                    <span className="absolute -top-0.5 right-0.5 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">
-                      {unread}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </nav>
-            <div className="flex-1 overflow-y-auto p-4">
-              {tab === "people" && <People />}
-              {tab === "inbox" && <Inbox />}
-              {tab === "world" && <World />}
-              {tab === "reqs" && <Requirements />}
-            </div>
-          </div>
-        ) : (
-          // Folded: a narrow tab on an edge, mid-height by default, clear of headers, composers
-          // and tab bars; dragged, it moves along the height and to the other edge.
-          <button
-            type="button"
-            data-testid="proto-panel-open"
-            onPointerDown={dragTab}
-            onClick={() => {
-              // The release of a drag is not a press.
-              if (dragged.current) dragged.current = false;
-              else setOpen(true);
-            }}
-            title={t.openPanel(name)}
+            <span className="flex items-center gap-2 text-sm font-semibold">
+              <FlaskConical className="size-4 text-primary" /> {t.panelTitle}
+            </span>
+            <span className="flex items-center gap-1">
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t.fold}
+                onClick={() => setOpen(false)}
+              >
+                <X />
+              </Button>
+            </span>
+          </header>
+          <nav
             className={cn(
-              "flex cursor-grab touch-none flex-col items-center gap-1 border bg-popover py-2 pr-1.5 pl-1 shadow-lg transition-colors outline-none select-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring active:cursor-grabbing",
-              free
-                ? "rounded-xl"
-                : place.side === "left"
-                  ? "rounded-r-xl border-l-0"
-                  : "rounded-l-xl border-r-0",
+              "grid gap-1 border-b p-1.5",
+              tabs.length === 3 ? "grid-cols-3" : "grid-cols-2",
             )}
+            aria-label={t.sections}
           >
-            <Avatar name={me ? name : "?"} muted={!me} />
-            <span className="sr-only">{t.openPanel(name)}</span>
-            {unread > 0 && (
-              <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">
-                {unread}
-                <span className="sr-only"> {t.newMail}</span>
-              </span>
-            )}
-          </button>
-        )}
-      </div>
-    </>
+            {tabs.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={tab === id}
+                onClick={() => setTab(id)}
+                className={cn(
+                  "relative rounded-md px-1 py-1.5 text-xs font-medium transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring",
+                  tab === id
+                    ? "bg-accent text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t.tabs[id]}
+                {id === "inbox" && unread > 0 && (
+                  <span className="absolute -top-0.5 right-0.5 min-w-4 rounded-full bg-primary px-1 text-[10px] leading-4 text-primary-foreground">
+                    {unread}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="flex-1 overflow-y-auto p-4">
+            {tab === "people" && <People />}
+            {tab === "inbox" && <Inbox />}
+            {tab === "world" && <World />}
+          </div>
+        </div>
+      ) : (
+        // Folded: a narrow tab on an edge, mid-height by default, clear of headers, composers
+        // and tab bars; dragged, it moves along the height and to the other edge.
+        <button
+          type="button"
+          data-testid="proto-panel-open"
+          onPointerDown={dragTab}
+          onClick={() => {
+            // The release of a drag is not a press.
+            if (dragged.current) dragged.current = false;
+            else setOpen(true);
+          }}
+          title={t.openPanel(name)}
+          className={cn(
+            "flex cursor-grab touch-none flex-col items-center gap-1 border bg-popover py-2 pr-1.5 pl-1 shadow-lg transition-colors outline-none select-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring active:cursor-grabbing",
+            free
+              ? "rounded-xl"
+              : place.side === "left"
+                ? "rounded-r-xl border-l-0"
+                : "rounded-l-xl border-r-0",
+          )}
+        >
+          <Avatar name={me ? name : "?"} muted={!me} />
+          <span className="sr-only">{t.openPanel(name)}</span>
+          {unread > 0 && (
+            <span className="rounded-full bg-primary px-1.5 text-[10px] leading-4 text-primary-foreground">
+              {unread}
+              <span className="sr-only"> {t.newMail}</span>
+            </span>
+          )}
+        </button>
+      )}
+    </div>
   );
 };

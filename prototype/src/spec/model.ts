@@ -1,4 +1,3 @@
-// docc-none: the shape of the simulated server's data; the rules that use it carry the tags
 import type { ProtoCtx } from "@/kit";
 
 export interface Account {

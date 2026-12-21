@@ -1,12 +1,8 @@
-import { readFileSync } from "node:fs";
 import { defineConfig, devices } from "@playwright/test";
+import { LANG } from "./src/spec/lang";
 
 // The prototype's own port, never the dev server's: E2E_PORT if 4173 is taken.
 const port = Number(process.env.E2E_PORT) || 4173;
-// Browser locale follows the documents, so dates and numbers read as the product's.
-const lang = JSON.parse(
-  readFileSync("src/generated/doc-index.json", "utf8"),
-).lang;
 
 export default defineConfig({
   testDir: "./tests",
@@ -18,7 +14,7 @@ export default defineConfig({
   timeout: 90_000,
   use: {
     baseURL: `http://localhost:${port}`,
-    locale: lang === "ru" ? "ru-RU" : "en-US",
+    locale: LANG === "ru" ? "ru-RU" : "en-US",
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

@@ -6,15 +6,15 @@ and the acceptance.
 
 ## 1. Paths — before screens
 
-Write the paths from the documents into `tests/journeys.spec.ts` as lists of steps,
+Write the paths from the description into `tests/journeys.spec.ts` as lists of steps,
 before any code:
 
 1. **First contact.** How a stranger gets in: sign-in, invitation, sign-up, account
    recovery. These are the first screens; `/` without a token leads here.
 2. **The main task of each role** — from sign-in to the result.
-3. **Edge cases from the requirements:** wrong input, a server refusal, offline, an
+3. **Edge cases from the description:** wrong input, a server refusal, offline, an
    expired deadline, a limit, empty data, someone else's data out of reach.
-4. **Two people** — if people interact in the documents (share, write, approve): a path
+4. **Two people** — if people interact in the description (share, write, approve): a path
    in two tabs of one Playwright context.
 
 What a path types is realistic: real-looking names, emails, codes like `482913`, not
@@ -25,20 +25,20 @@ Every step is a person's action or a world event. What a person cannot do is an
 
 ## 2. World
 
-- **People** (`seed`) — every role of the documents that has screens, plus neighbours
+- **People** (`seed`) — every role of the description that has screens, plus neighbours
   to interact with. Real-looking names, emails, passphrases. What a person knows or
   holds — a password, a paper recovery sheet, a key — goes into their `note` in
   «People» (a line per item) and nowhere else. A product without sign-in has no
   people: `people()` returns `[]`, and the panel drops «People».
 - **History** — 5–12 records per person dated in the past relative to `now()`: lists are
   not empty, deadlines differ, something is unread. Empty states belong to a new person.
-  Where the documents say the first open starts from nothing ("0 on the first open", a
+  Where the description says the first open starts from nothing ("0 on the first open", a
   new device), the seed is that nothing: the history comes from the path's own steps.
-- **Letters and texts** — wherever the documents say "a code arrives", "a notification",
+- **Letters and texts** — wherever the description says "a code arrives", "a notification",
   "an invitation": `ctx.send({ to, subject, body, code?, actions? })`.
 - **Events** — what an operator, the server, outside systems do: one event for every
-  requirement that cannot be reached otherwise.
-- **Sessions and devices** — if the documents speak of them (session lifetime, "sign out
+  rule that cannot be reached otherwise.
+- **Sessions and devices** — if the description speaks of them (session lifetime, "sign out
   on other devices", a device list). The tab token `proto.<id>` is "this browser" of the
   person; its session and the other devices live in `Db` (the others are seeded), and
   `me` in the resolvers refuses once this browser's session is revoked or expired.
@@ -49,7 +49,7 @@ Every step is a person's action or a world event. What a person cannot do is an
 
 ## 3. Screens
 
-Follow `prototype/DESIGN.md`. In short: the platform from the documents (phone first
+Follow `prototype/DESIGN.md`. In short: the platform from the description (phone first
 for "phone", "PWA", "mobile"); a product frame; empty for every list, and loading,
 error, offline for every request to the server; a way out of every wait; one place for what neighbouring screens
 share; dark-theme contrast `bg-card` + `border` on `bg-muted`; "not found" for a wrong
@@ -85,20 +85,20 @@ Visual readiness is accepted by someone who did not build it. Start a separate a
 > You are a strict product designer. In front of you: the prototype's screenshots
 > `<path>/prototype/screens/*.png` (phone and desktop, light and dark), the state table
 > `<path>/prototype/tests/states.md`,
-> the rules `<path>/prototype/DESIGN.md` and the requirement documents
-> `<path>/docs/src` — what the product must do. Open every screenshot. Accept or reject
+> the rules `<path>/prototype/DESIGN.md` and the product description — what the product
+> must do: <the description>. Open every screenshot. Accept or reject
 > the look as a finished product. A blocker is what tells a person it is a mockup or
 > unfinished: service text, an empty or broken screen, overlapping elements, text past
 > the edge, unreadable contrast in the dark theme, no loading or error state,
 > contradicting text, a dead end, inconsistent spacing, buttons or type between screens,
 > fake data ("Test User", "Lorem"), a phone screen laid out as a shrunken desktop. A
-> feature or behaviour the documents do not have is not a blocker: note it as a
-> question to the documents. The kit's design tokens (`src/index.css`) are not a blocker. Built-in
+> feature or behaviour the description does not have is not a blocker: note it as a
+> question. The kit's design tokens (`src/index.css`) are not a blocker. Built-in
 > browser controls (the date field's placeholder) speak the headless browser's
 > language: not a blocker. Accepted decisions are not blockers: <decisions from earlier
 > rounds with reasons>. Check the state table against the screenshots: a state marked as
 > shown but not on its screenshot, or a cell left empty, is a blocker. Return blockers (screenshot, what is wrong, how to fix), minor
-> notes and questions to the documents. Change nothing.
+> notes and questions. Change nothing.
 
 More screenshots than one critic can open (hundreds): split them into groups by
 screen (the `<nn>-<screen>` names; neighbouring screens in one group, so their shared
@@ -109,13 +109,11 @@ table. Done when every group is at 0 blockers.
 
 | Remark | Goes |
 |---|---|
-| a blocker, or a minor note on the look: spacing, contrast, alignment, a text the documents do not fix, a missing state of something the documents describe | fixed in the prototype; a rejected one goes to "Accepted decisions" with the reason |
-| what the product should do or show that the documents do not say: a feature, a step, a rule, a confirmation, a choice between two behaviours, a word the documents fix differently | a question to the documents — the screen stays as the documents have it, the prototype does not invent the answer |
+| a blocker, or a minor note on the look: spacing, contrast, alignment, a text the description does not fix, a missing state of something the description covers | fixed in the prototype; a rejected one goes to "Accepted decisions" with the reason |
+| what the product should do or show that the description does not say: a feature, a step, a rule, a confirmation, a choice between two behaviours | a question to the person — the screen stays as the description has it, the prototype does not invent the answer |
 | the kit's own look (tokens, panel) | not the product's: a kit issue at protokit, named in the report |
 
-A question to the documents is asked where the project asks them: in the report, or in
-the project's queue of questions when it has one (crew: a question to the PRD in
-`docs/src/inbox/`).
+A question to the person goes to the report.
 
 Fix the blockers, shoot again and hand the new screenshots to **the same** critic
 (continue its conversation, do not start a new one): it remembers what it accepted and
@@ -123,4 +121,4 @@ looks only at what changed — hand it only the changed screenshots of its group
 agent every round finds new "blockers" in what was accepted and costs a full review each
 time. A note you reject on purpose goes to
 "Accepted decisions" with the reason. Done at 0 blockers. Fix minor notes when cheap;
-questions to the documents go where the table above says.
+questions go to the report.

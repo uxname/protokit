@@ -1,10 +1,9 @@
-import { BookOpen, Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { type FC, useState } from "react";
 import { cn } from "@/lib/cn";
 import { EVENTS } from "@/spec";
 import { Button } from "@/ui/button";
 import { useClock, useNow } from "../clock";
-import { requirement } from "../docs";
 import { runEvent } from "../events";
 import { t } from "../i18n";
 import { type Theme, useTheme } from "../theme";
@@ -84,7 +83,6 @@ export const World: FC = () => {
         <Section title={t.eventsTitle} hint={t.eventsHint}>
           <ul className="space-y-2">
             {events.map(([id, e]) => {
-              const req = e.doc ? requirement(e.doc) : null;
               return (
                 <li
                   key={id}
@@ -104,16 +102,6 @@ export const World: FC = () => {
                       {t.happened}
                     </Button>
                   </div>
-                  {req && (
-                    <a
-                      href={req.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:underline"
-                    >
-                      <BookOpen className="size-3" /> {req.title}
-                    </a>
-                  )}
                   {result[id] && (
                     <p className="text-xs text-primary">{result[id]}</p>
                   )}

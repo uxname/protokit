@@ -1,11 +1,10 @@
-// docc: auth#^AUT-1@mvg9, auth#^AUT-5@nmae ~4765
 import { Link } from "@tanstack/react-router";
 import { LogIn, LogOut } from "lucide-react";
 import type { FC } from "react";
 import { useQuery } from "urql";
 import { AppShell } from "@/components/AppShell";
 import { MeDocument } from "@/generated/graphql";
-import { Req, useSession } from "@/kit";
+import { useSession } from "@/kit";
 import { Button } from "@/ui/button";
 
 /** The template's home page: a placeholder a product replaces, with the header's account controls. */
@@ -22,20 +21,16 @@ export const Home: FC = () => {
   const actions = loading ? null : me ? (
     <>
       <span className="text-sm text-muted-foreground">{me.email}</span>
-      <Req to="auth#^AUT-5">
-        <Button variant="outline" size="sm" onClick={() => setToken(null)}>
-          <LogOut /> Logout
-        </Button>
-      </Req>
+      <Button variant="outline" size="sm" onClick={() => setToken(null)}>
+        <LogOut /> Logout
+      </Button>
     </>
   ) : (
-    <Req to="auth#^AUT-1">
-      <Button size="sm" asChild>
-        <Link to="/sign-in">
-          <LogIn /> Sign In
-        </Link>
-      </Button>
-    </Req>
+    <Button size="sm" asChild>
+      <Link to="/sign-in">
+        <LogIn /> Sign In
+      </Link>
+    </Button>
   );
 
   return (

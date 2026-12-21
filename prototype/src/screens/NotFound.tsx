@@ -1,4 +1,4 @@
-// docc-none: the page for a wrong address, a placeholder of the template; the documents do not describe it
+// The page for a wrong address, a placeholder of the template.
 import { Link } from "@tanstack/react-router";
 import { SearchX } from "lucide-react";
 import type { FC } from "react";
@@ -6,7 +6,7 @@ import { AppShell } from "@/components/AppShell";
 import { t } from "@/kit";
 import { Button } from "@/ui/button";
 
-/** A quiet dead end with one way back, in the documents' language; a product may say it in its own voice. */
+/** A quiet dead end with one way back, in the product's language; a product may say it in its own voice. */
 export const NotFound: FC = () => (
   <AppShell>
     <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-20 text-center">

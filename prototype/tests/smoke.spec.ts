@@ -1,24 +1,15 @@
 import { expect, test } from "@playwright/test";
-import index from "../src/generated/doc-index.json" with { type: "json" };
 import { t } from "../src/kit/i18n";
 import { DB_VERSION } from "../src/spec/model";
-import { NOT_SHOWN } from "../src/spec/not-shown";
 import { people, seed } from "../src/spec/world";
-import { actAs, docsMode, expectReqs, go, panel, panelDialog } from "./helpers";
+import { actAs, go, panel, panelDialog } from "./helpers";
 
 /**
  * The checks every prototype passes, whatever the product: a stranger gets a screen, each
  * seeded person gets theirs (a product without sign-in lists nobody, and the panel has no
- * «People»), the skip button, every requirement mark names a real paragraph, every anchor
- * exists in docs.html, the panel works — documentation mode, «Not on any screen»,
- * theme — and a world saved by an older `Db` gives way to a fresh one. The product's own
- * journeys live in journeys.spec.ts.
+ * «People»), the skip button, the panel works — theme, dragging — and a world saved by an
+ * older `Db` gives way to a fresh one. The product's own journeys live in journeys.spec.ts.
  */
-
-const pages: Record<
-  string,
-  { title: string; anchors: Record<string, { text: string; hash: string }> }
-> = index.pages;
 
 test("a stranger opens the prototype", async ({ page }) => {
   const errors: string[] = [];
@@ -26,7 +17,6 @@ test("a stranger opens the prototype", async ({ page }) => {
   await go(page, "/");
   await expect(page.getByTestId("proto-panel-open")).toContainText(t.stranger);
   await expect(page.locator("main, form, h1").first()).toBeVisible();
-  await expectReqs(page);
   if (people(seed()).length === 0) {
     await panel(page, "world");
     await expect(
@@ -67,113 +57,9 @@ for (const person of people(seed())) {
     );
     await go(page, "/");
     await expect(page.locator("main").first()).toBeVisible();
-    await expectReqs(page);
     expect(errors).toEqual([]);
   });
 }
-
-test("every block code opens its block in docs.html", async ({ page }) => {
-  const links = Object.entries(pages).flatMap(([id, p]) =>
-    Object.entries(p.anchors).map(([code, a]) => ({
-      code,
-      hash: `${id}--${code}@${a.hash}`,
-    })),
-  );
-  expect(links.length).toBeGreaterThan(0);
-  // docs.html draws its pages with a script, so the blocks exist only after it runs.
-  for (const { code, hash } of links) {
-    // a hash-only goto does not reload, and the reader ignores the old hash then
-    await page.goto("about:blank");
-    await page.goto(`/docs.html#${hash}`);
-    await expect(
-      // a block code carries data-code (docc_spec); .code is the old docc page
-      page
-        .locator(`[data-code="${code}"], .code`)
-        .filter({ hasText: code })
-        .first(),
-      hash,
-    ).toBeAttached();
-  }
-});
-
-test("documentation mode shows the paragraph behind an element", async ({
-  page,
-}) => {
-  await go(page, "/");
-  const first = people(seed())[0];
-  if (first) await actAs(page, first.name);
-  await go(page, "/");
-  await expect(page.locator("[data-req]").first()).toBeVisible();
-  // An element whose middle belongs to it, not to a Req inside it.
-  const target = await page.locator("[data-req]").evaluateAll((els) => {
-    for (const el of els) {
-      const r = el.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      const y = r.top + Math.min(r.height / 2, 20);
-      const hit = document.elementFromPoint(x, y)?.closest("[data-req]");
-      if (hit === el && !el.closest("[data-proto-panel]"))
-        return { to: el.getAttribute("data-req") ?? "", x, y };
-    }
-    return null;
-  });
-  expect(target, "a screen with a <Req> element").not.toBeNull();
-  if (!target) return;
-  // One Req may name several paragraphs: the first is checked.
-  const [doc, code] = target.to.split(",")[0].trim().split("#^");
-  const paragraph = pages[doc].anchors[code.toUpperCase()].text.replace(
-    /\*\*/g,
-    "",
-  );
-  const url = page.url();
-
-  await docsMode(page, true);
-  await page.mouse.move(target.x, target.y);
-  // Hovering: a small hint with the code, whole on one line, and the paragraph's start.
-  const hint = page.getByTestId("docs-hint");
-  await expect(hint).toContainText(code.toUpperCase());
-  await expect(hint).toContainText(paragraph.slice(0, 20));
-  const chip = hint.getByText(code.toUpperCase(), { exact: true });
-  expect((await chip.boundingBox())?.height ?? 99).toBeLessThan(24);
-  // A click opens the paragraph in full beside the screen and does not act on the product.
-  await page.mouse.click(target.x, target.y);
-  expect(page.url()).toBe(url);
-  const side = page.getByTestId("docs-card");
-  await expect(side).toContainText(paragraph);
-  await expect(
-    side.getByRole("link", { name: t.openInDocs }).first(),
-  ).toHaveAttribute(
-    "href",
-    new RegExp(`${doc}--${code.toUpperCase()}@[a-z0-9]{4}$`),
-  );
-  await expect(
-    side.getByRole("button", { name: t.copyCode }).first(),
-  ).toHaveText(code.toUpperCase());
-  // The product moves aside on a wide screen: the side covers none of it.
-  const sideBox = await side.boundingBox();
-  const bodyRight = await page.evaluate(
-    () => document.body.getBoundingClientRect().right,
-  );
-  if (sideBox && (page.viewportSize()?.width ?? 0) >= 1040)
-    expect(bodyRight).toBeLessThanOrEqual(sideBox.x + 1);
-  await page.mouse.move(1, 1);
-  await expect(side).toContainText(paragraph.slice(0, 40));
-  // Esc closes the side first, then leaves the mode.
-  await page.keyboard.press("Escape");
-  await expect(side).toHaveCount(0);
-  await expect(page.locator("[data-req]").first()).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("kbd", { hasText: "Esc" })).toHaveCount(0);
-});
-
-test("the panel lists what no screen shows", async ({ page }) => {
-  await go(page, "/");
-  await panel(page, "reqs");
-  const dialog = panelDialog(page);
-  await dialog.getByText(t.notShownTitle).click();
-  for (const n of NOT_SHOWN) await expect(dialog).toContainText(n.why);
-  // Nothing of it is a page of the product: the panel stays where the tester is.
-  await expect(page).toHaveURL(/#\/(sign-in)?$/);
-});
 
 test("the theme is chosen in the panel", async ({ page }) => {
   await go(page, "/");

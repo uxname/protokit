@@ -1,11 +1,10 @@
 import { expect, type Page } from "@playwright/test";
-import index from "../src/generated/doc-index.json" with { type: "json" };
 import { t } from "../src/kit/i18n";
 
 /**
  * Steps a journey takes through the prototype's panel, as a tester would: whose eyes,
  * the inbox, the clock, the network, the events. Plus `go` for hash routes, `shot` for
- * the design review, `expectReqs` for the requirement marks and `docsMode`. The button
+ * the design review. The button
  * names come from the panel's own dictionary, so the helpers work in either language.
  */
 
@@ -100,33 +99,6 @@ export const happens = async (page: Page, title: string) => {
     .getByRole("button", { name: t.happened })
     .click();
   await closePanel(page);
-};
-
-/** Switches the documentation mode from the panel's header. */
-export const docsMode = async (page: Page, on: boolean) => {
-  await panel(page, "reqs");
-  const toggle = panelDialog(page).getByRole("button", { name: t.docsMode });
-  if ((await toggle.getAttribute("aria-pressed")) !== String(on))
-    await toggle.click();
-  await closePanel(page);
-};
-
-const pages: Record<string, { anchors: Record<string, unknown> }> = index.pages;
-
-/** Every element marked with <Req> on screen points at paragraphs that exist (`to` may name several, comma-separated). */
-export const expectReqs = async (page: Page) => {
-  const targets = await page
-    .locator("[data-req]")
-    .evaluateAll((els) =>
-      els.flatMap((e) => (e.getAttribute("data-req") ?? "").split(",")),
-    );
-  for (const target of targets.map((x) => x.trim())) {
-    const [doc, code = ""] = target.split("#^");
-    expect(
-      pages[doc]?.anchors[code.toUpperCase()],
-      `<Req to="${target}">: no such paragraph`,
-    ).toBeTruthy();
-  }
 };
 
 /**

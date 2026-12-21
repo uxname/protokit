@@ -1,4 +1,4 @@
-// docc-none: how the simulated Logto checks a password and what the prototype does offline — simulation, not product rules
+// How the simulated Logto checks a password and what the prototype does offline: simulation, not product rules.
 
 /** The simulated Logto keeps a hash of the password, never the password itself (FNV-1a, enough for a simulation). */
 export const hashPassword = (password: string): string => {

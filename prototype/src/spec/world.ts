@@ -1,4 +1,3 @@
-// docc-none: the seeded person — a starting state, the rules live in the documents and the screens
 import type { Person, ProtoEvent } from "@/kit";
 import type { Db } from "./model";
 import { hashPassword } from "./rules";

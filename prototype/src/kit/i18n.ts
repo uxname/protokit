@@ -1,7 +1,7 @@
-import index from "../generated/doc-index.json" with { type: "json" };
+import { LANG } from "@/spec/lang";
 
 /**
- * The panel speaks the language of the project documents (`lang` in docc.json): Russian
+ * The panel speaks the product's language (`LANG` in src/spec/lang.ts): Russian
  * for "ru", English otherwise; so do the template's frame and 404 page. Tests read the same
  * strings, so they find the same buttons.
  */
@@ -15,7 +15,6 @@ const en = {
     people: "People",
     inbox: "Inbox",
     world: "World",
-    reqs: "Docs",
   },
   openPanel: (name: string) => `Prototype panel: ${name}`,
   newMail: "new letters",
@@ -50,23 +49,6 @@ const en = {
   resetWorld: "Reset the world",
   themeTitle: "Theme",
   themes: { light: "Light", dark: "Dark", system: "System" },
-  onScreen: "On this screen",
-  noReqs: "Nothing on this screen is tied to a requirement.",
-  docsTitle: "Documentation",
-  docsMode: "Show documentation",
-  docsModeHint:
-    "Outlines what the documents describe. Hover an element to see its paragraph, click to read it beside the screen, Esc to leave.",
-  openInDocs: "Open in the documents",
-  pinHint: "Click to read beside the screen",
-  more: (n: number) => `and ${n} more`,
-  copyLink: "Copy the link",
-  copied: "Copied",
-  close: "Close",
-  notShownTitle: "Not on any screen",
-  notShownHint: "Requirements the screens cannot show, and why.",
-  noSuchParagraph: "no such paragraph",
-  allShown: "Every requirement is shown on a screen.",
-  allDocs: "All documents",
   justNow: "just now",
   minAgo: (n: number) => `${n} min ago`,
   hAgo: (n: number) => `${n} h ago`,
@@ -93,7 +75,6 @@ const ru: typeof en = {
     people: "Люди",
     inbox: "Входящие",
     world: "Мир",
-    reqs: "Требования",
   },
   openPanel: (name) => `Панель прототипа: ${name}`,
   newMail: "новых писем",
@@ -128,23 +109,6 @@ const ru: typeof en = {
   resetWorld: "Сбросить мир",
   themeTitle: "Тема",
   themes: { light: "Светлая", dark: "Тёмная", system: "Как в системе" },
-  onScreen: "На этом экране",
-  noReqs: "Элементы этого экрана не связаны с требованиями.",
-  docsTitle: "Документация",
-  docsMode: "Показать документацию",
-  docsModeHint:
-    "Обводит то, что описано в документах. Наведите на элемент — появится его абзац, щелчок откроет его рядом с экраном, Esc — выход.",
-  openInDocs: "Открыть в документах",
-  pinHint: "Щелчок — прочитать рядом с экраном",
-  more: (n) => `и ещё ${n}`,
-  copyLink: "Скопировать ссылку",
-  copied: "Скопировано",
-  close: "Закрыть",
-  notShownTitle: "Чего нет на экранах",
-  notShownHint: "Требования, которые экраны показать не могут, и почему.",
-  noSuchParagraph: "нет такого абзаца",
-  allShown: "Все требования показаны на экранах.",
-  allDocs: "Все документы",
   justNow: "только что",
   minAgo: (n) => `${n} мин назад`,
   hAgo: (n) => `${n} ч назад`,
@@ -159,5 +123,5 @@ const ru: typeof en = {
   backHome: "На главную",
 };
 
-export const lang: "en" | "ru" = index.lang === "ru" ? "ru" : "en";
+export const lang = LANG;
 export const t = lang === "ru" ? ru : en;

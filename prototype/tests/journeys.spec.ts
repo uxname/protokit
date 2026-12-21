@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { actAs, expectReqs, go, setOnline, shot, slowServer } from "./helpers";
+import { actAs, go, setOnline, shot, slowServer } from "./helpers";
 
 /** The product's paths, step by step as a person walks them; each state is reached by acting, never by switching. */
 
@@ -8,7 +8,6 @@ test("a stranger signs in from the home page and signs out", async ({
 }) => {
   await go(page, "/");
   await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
-  await expectReqs(page);
   await shot(page, "01-home-stranger");
   await page.getByRole("link", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/#\/sign-in$/);
@@ -28,7 +27,6 @@ test("a stranger signs in from the home page and signs out", async ({
   await expect(page.getByTestId("proto-panel-open")).toContainText(
     "Ada Lovelace",
   );
-  await expectReqs(page);
   await shot(page, "03-home-signed-in");
   // While the account loads, the header offers nothing — never a stranger's "Sign In".
   await slowServer(page, 3000);

@@ -1,4 +1,3 @@
-// docc-none: the simulated server's answers; the rules they follow are in the documents and the screens
 import type { Ctx } from "./model";
 import { hashPassword, WRONG_PASSWORD } from "./rules";
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Types the GraphQL operations the screens use (src/graphql/*.graphql → src/generated/graphql.ts).
-// A prototype without a server — its data lives in the browser (the documents keep it on
-// the device) — has no schema.graphql: nothing to type, so this step is skipped.
+// A prototype without a server — its data lives in the browser — has no schema.graphql:
+// nothing to type, so this step is skipped.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
