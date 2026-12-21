@@ -3,7 +3,7 @@
 # context: the prototype reads the parent's docc.json and docs/ when it builds, the
 # same as in a checkout (scripts/proto-docc.mjs walks up to the nearest docc.json).
 
-FROM node:26-alpine@sha256:c6ad9e9c1d80f6eb607c26b4b0a132ff7a2344fad1c78ea3baa2a7d4c8de6d94 AS build
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS build
 
 # docc builds the documentation index and docs.html. Pinned by version and checksum
 # (checksums.txt of the GitHub release); bump all three together.
@@ -37,7 +37,7 @@ COPY . ./
 # Hash routing: the output opens from any static server, docs.html included.
 RUN npm run build
 
-FROM caddy:2-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 COPY --from=build /work/protokit/prototype/dist /srv
 EXPOSE 80
 CMD ["caddy", "file-server", "--root", "/srv", "--listen", ":80"]
