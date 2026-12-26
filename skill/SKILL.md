@@ -134,6 +134,6 @@ Short and plain:
   nobody in a product without sign-in) and which path to walk.
 
 The starting prototype in `prototype/` of the protokit repository is the smallest one
-that runs — a home page and a sign-in page. The patterns of a larger one — sign-up with
+that runs — a home page, a sign-in page and a profile with a photo. The patterns of a larger one — sign-up with
 a code from the email, two people writing in two tabs, time, network, a world event — are
 in the protokit history: the "Family chat" demo, last in commit `c3d7c9a`.

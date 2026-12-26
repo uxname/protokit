@@ -1,73 +1,43 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn, LogOut, RotateCw, TriangleAlert } from "lucide-react";
 import type { FC } from "react";
-import { useQuery } from "urql";
 import { AppShell } from "@/components/AppShell";
-import { MeDocument } from "@/generated/graphql";
-import { errorText, t, useSession } from "@/kit";
-import { Alert, AlertDescription, AlertTitle } from "@/ui/alert";
+import { AccountControls, AccountError } from "@/components/account";
+import { APP_NAME } from "@/components/brand";
 import { Button } from "@/ui/button";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/ui/card";
 
-/** The template's home page: a placeholder a product replaces, with the header's account controls. */
-export const Home: FC = () => {
-  const token = useSession((s) => s.token);
-  const setToken = useSession((s) => s.setToken);
-  const [{ data, error, fetching }, reload] = useQuery({
-    query: MeDocument,
-    pause: !token,
-  });
-  const me = token ? data?.me : null;
-  // Until the account is known the header stays empty: a signed-in person never sees
-  // "Sign in" for a moment, nor when the account cannot load: they are signed in, so the page
-  // says what is wrong instead. A token whose account is gone (the world was reset) ends as a stranger.
-  const unknown = Boolean(token) && data === undefined;
+const CARDS = [
+  ["Sign-in and account", "Secure sign-in, settings and password."],
+  ["Your profile", "Your name and photo."],
+  ["Two languages and themes", "English and Russian, light and dark."],
+];
 
-  const actions = unknown ? null : me ? (
-    <>
-      <span className="truncate text-sm text-muted-foreground">{me.email}</span>
-      <Button variant="outline" size="sm" onClick={() => setToken(null)}>
-        <LogOut /> Sign out
-      </Button>
-    </>
-  ) : (
-    <Button size="sm" asChild>
-      <Link to="/sign-in">
-        <LogIn /> Sign in
-      </Link>
-    </Button>
-  );
-
-  return (
-    <AppShell actions={actions}>
-      <div className="mx-auto flex max-w-2xl flex-1 flex-col justify-center gap-3 px-6 py-20 text-center">
-        <h1 className="text-3xl font-bold tracking-tight">
-          {me ? `Welcome, ${me.name}` : "Welcome"}
-        </h1>
+/** The template's home page: a neutral first screen a product replaces with its own. */
+export const Home: FC = () => (
+  <AppShell actions={<AccountControls />}>
+    <div className="flex flex-1 flex-col gap-10 bg-muted px-6 py-14">
+      <AccountError />
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 text-center">
+        <h1 className="text-4xl font-bold tracking-tight">{APP_NAME}</h1>
         <p className="text-muted-foreground">
-          The home page of the template. A product made from it puts its own
-          first screen here.
+          Everything starts with your account. Sign in and set up your profile.
         </p>
-        {unknown && error && (
-          <Alert className="mt-4 text-left">
-            <TriangleAlert />
-            <AlertTitle>Couldn't load your account</AlertTitle>
-            <AlertDescription>
-              {errorText(error)}
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-2"
-                aria-disabled={fetching}
-                onClick={() => {
-                  if (!fetching) reload({ requestPolicy: "network-only" });
-                }}
-              >
-                <RotateCw /> {t.retry}
-              </Button>
-            </AlertDescription>
-          </Alert>
-        )}
+        <Button size="lg" className="mt-2" asChild>
+          <Link to="/account">Open your profile</Link>
+        </Button>
       </div>
-    </AppShell>
-  );
-};
+      <div className="mx-auto grid w-full max-w-4xl gap-4 md:grid-cols-3">
+        {CARDS.map(([title, text]) => (
+          <Card key={title}>
+            <CardHeader>
+              <CardTitle>
+                <h2>{title}</h2>
+              </CardTitle>
+              <CardDescription>{text}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </div>
+    </div>
+  </AppShell>
+);

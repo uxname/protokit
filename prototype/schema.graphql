@@ -4,6 +4,10 @@ type Me {
   id: ID!
   name: String!
   email: String!
+  "The uploaded photo, a data URL; wins over `picture`."
+  photo: String
+  "The picture the sign-in provider holds."
+  picture: String
 }
 
 type Query {
@@ -13,4 +17,6 @@ type Query {
 type Mutation {
   "Returns the session token."
   signIn(email: String!, password: String!): String!
+  "Saves the uploaded photo; null removes it."
+  setPhoto(photo: String): Boolean!
 }

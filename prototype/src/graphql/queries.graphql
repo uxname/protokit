@@ -3,5 +3,7 @@ query Me {
     id
     name
     email
+    photo
+    picture
   }
 }

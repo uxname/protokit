@@ -1,3 +1,7 @@
 mutation SignIn($email: String!, $password: String!) {
   signIn(email: $email, password: $password)
 }
+
+mutation SetPhoto($photo: String) {
+  setPhoto(photo: $photo)
+}

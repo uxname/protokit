@@ -5,15 +5,26 @@ type Args = Record<string, string>;
 
 /** Root resolvers for schema.graphql; graphql-js calls each with (args, context). */
 export const resolvers = {
-  me: (_: Args, { db, me }: Ctx) => {
-    const a = db.accounts.find((x) => x.id === me);
-    return a ? { id: a.id, name: a.name, email: a.email } : null;
-  },
+  // The schema decides which fields leave: the password hash is not one of them.
+  me: (_: Args, { db, me }: Ctx) =>
+    db.accounts.find((x) => x.id === me) ?? null,
 
   signIn: ({ email, password }: Args, { db, tokenFor }: Ctx) => {
     const a = db.accounts.find((x) => x.email === email.trim().toLowerCase());
     if (!a || a.passwordHash !== hashPassword(password))
       throw new Error(WRONG_PASSWORD);
     return tokenFor(a.id);
+  },
+
+  setPhoto: ({ photo }: { photo?: string | null }, { db, me, update }: Ctx) => {
+    if (!db.accounts.some((x) => x.id === me))
+      throw new Error("Sign in again.");
+    if (photo && !photo.startsWith("data:image/"))
+      throw new Error("That file is not a picture.");
+    update((next) => {
+      const a = next.accounts.find((x) => x.id === me);
+      if (a) a.photo = photo ?? null;
+    });
+    return true;
   },
 };
