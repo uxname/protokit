@@ -11,7 +11,12 @@ export const resolveTheme = (theme: Theme): "light" | "dark" =>
   theme === "system" ? (matchMedia(DARK).matches ? "dark" : "light") : theme;
 
 const paint = (theme: Theme) => {
-  document.documentElement.dataset.theme = resolveTheme(theme);
+  const root = document.documentElement;
+  // Transitions off for this one repaint (index.css), so the page changes at once.
+  root.dataset.themeSwitching = "";
+  root.dataset.theme = resolveTheme(theme);
+  void document.body.offsetHeight;
+  delete root.dataset.themeSwitching;
 };
 
 /**

@@ -115,6 +115,34 @@ test("the panel and its tab are dragged out of the way and stay there", async ({
   ).toBeLessThan(80);
 });
 
+test("the panel is worked from the keyboard", async ({ page }) => {
+  await go(page, "/");
+  const tab = page.getByTestId("proto-panel-open");
+  await tab.focus();
+  // Arrows do what dragging does: the other edge, another height.
+  const before = await tab.boundingBox();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowUp");
+  const after = await tab.boundingBox();
+  const view = page.viewportSize() ?? { width: 1280, height: 800 };
+  expect(Math.round((after?.x ?? 0) + (after?.width ?? 0))).toBe(view.width);
+  expect(after?.y ?? 999).toBeLessThan(before?.y ?? 0);
+  // The focus goes into the opened panel, and Escape brings it back to the tab.
+  await page.keyboard.press("Enter");
+  await expect(panelDialog(page)).toBeFocused();
+  const y = (await panelDialog(page).boundingBox())?.y ?? 0;
+  await page.keyboard.press("ArrowUp");
+  expect((await panelDialog(page).boundingBox())?.y ?? 0).toBeLessThan(y);
+  await page.keyboard.press("Escape");
+  await expect(tab).toBeFocused();
+  // The reset's question keeps it too, on the harmless answer.
+  await panel(page, "world");
+  await page.getByRole("button", { name: t.resetWorld }).press("Enter");
+  await expect(page.getByRole("button", { name: t.cancel })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: t.resetWorld })).toBeFocused();
+});
+
 test("a world saved by an older shape of Db is replaced by a fresh one", async ({
   page,
 }) => {

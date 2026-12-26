@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fails when git ignores a source file under src/ (generated files aside). Tailwind, Biome
 // and other tools skip what git ignores, so one loose .gitignore line silently drops a
-// whole folder from the build — styles vanish with no error anywhere else.
+// whole folder from the build — styles vanish with no error anywhere else. Code files only:
+// a developer's own ignore list also names .DS_Store and editor swap files.
 import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -9,6 +10,7 @@ import { join } from "node:path";
 const files = readdirSync("src", { recursive: true, withFileTypes: true })
   .filter((e) => e.isFile())
   .map((e) => join(e.parentPath, e.name))
+  .filter((f) => /\.(tsx?|css)$/.test(f))
   .filter((f) => !f.startsWith(join("src", "generated")));
 
 let ignored = "";

@@ -20,17 +20,20 @@ export const AppShell: FC<{ actions?: ReactNode; children: ReactNode }> = ({
     >
       {t.skipToContent}
     </button>
-    <header className="flex h-14 shrink-0 items-center justify-between border-b px-4">
+    <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4">
       <Link
         to="/"
-        className="flex items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+        translate="no"
+        className="flex shrink-0 items-center gap-2 rounded-md font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           {APP_NAME[0]}
         </span>
         {APP_NAME}
       </Link>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex min-w-0 items-center gap-2">{actions}</div>
+      )}
     </header>
     <main
       id="content"

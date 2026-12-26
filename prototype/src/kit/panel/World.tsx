@@ -1,5 +1,6 @@
 import { Monitor, Moon, Sun } from "lucide-react";
-import { type FC, useState } from "react";
+import { type FC, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/cn";
 import { EVENTS } from "@/spec";
 import { Button } from "@/ui/button";
@@ -8,7 +9,7 @@ import { runEvent } from "../events";
 import { t } from "../i18n";
 import { type Theme, useTheme } from "../theme";
 import { useWorld } from "../world";
-import { Section } from "./ui";
+import { Note, Section } from "./ui";
 
 const H = 3_600_000;
 const D = 24 * H;
@@ -31,6 +32,15 @@ export const World: FC = () => {
   const setTheme = useTheme((s) => s.setTheme);
   const [result, setResult] = useState<Record<string, string>>({});
   const [confirming, setConfirming] = useState(false);
+  const resetBox = useRef<HTMLDivElement>(null);
+  // The question replaces its button and back: the focus goes along, to the last
+  // button there, so a held Enter never lands on «Yes».
+  const ask = (on: boolean) => {
+    flushSync(() => setConfirming(on));
+    resetBox.current
+      ?.querySelector<HTMLButtonElement>("button:last-of-type")
+      ?.focus();
+  };
   const events = Object.entries(EVENTS).filter(([, e]) => e.panel);
 
   return (
@@ -54,13 +64,19 @@ export const World: FC = () => {
               key={ms}
               size="xs"
               variant="outline"
+              className="pointer-coarse:h-9"
               onClick={() => advance(ms)}
             >
               {t.steps[i]}
             </Button>
           ))}
           {offset > 0 && (
-            <Button size="xs" variant="ghost" onClick={resetClock}>
+            <Button
+              size="xs"
+              variant="ghost"
+              className="pointer-coarse:h-9"
+              onClick={resetClock}
+            >
               {t.backToPresent}
             </Button>
           )}
@@ -84,14 +100,12 @@ export const World: FC = () => {
           <ul className="space-y-2">
             {events.map(([id, e]) => {
               return (
-                <li
-                  key={id}
-                  className="space-y-1.5 rounded-lg border p-3 text-sm"
-                >
+                <li key={id} className="rounded-lg border p-3 text-sm">
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-medium">{e.title}</span>
                     <Button
                       size="xs"
+                      className="pointer-coarse:h-9"
                       onClick={() =>
                         setResult((r) => ({
                           ...r,
@@ -102,9 +116,7 @@ export const World: FC = () => {
                       {t.happened}
                     </Button>
                   </div>
-                  {result[id] && (
-                    <p className="text-xs text-primary">{result[id]}</p>
-                  )}
+                  <Note>{result[id]}</Note>
                 </li>
               );
             })}
@@ -134,36 +146,30 @@ export const World: FC = () => {
       </Section>
 
       <Section title={t.resetTitle} hint={t.resetHint}>
-        {confirming ? (
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="destructive"
-              onClick={() => {
-                reset();
-                resetClock();
-                setConfirming(false);
-              }}
-            >
-              {t.resetConfirm}
+        <div ref={resetBox} className="flex gap-2">
+          {confirming ? (
+            <>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  reset();
+                  resetClock();
+                  ask(false);
+                }}
+              >
+                {t.resetConfirm}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => ask(false)}>
+                {t.cancel}
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" variant="outline" onClick={() => ask(true)}>
+              {t.resetWorld}
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setConfirming(false)}
-            >
-              {t.cancel}
-            </Button>
-          </div>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setConfirming(true)}
-          >
-            {t.resetWorld}
-          </Button>
-        )}
+          )}
+        </div>
       </Section>
     </div>
   );

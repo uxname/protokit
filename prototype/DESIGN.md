@@ -91,7 +91,7 @@ has empty and done, nothing else.
 | loading | `Skeleton` in the shape of the content, container `aria-busy`, a screen-reader `role="status"` line. The simulated server answers in 250 ms, so it is seen |
 | empty | a short line saying what will appear here and how — plus the action, if there is one |
 | error | `Alert` next to what failed, the text from `errorText(error)`, a "Retry" button: `reexecute({ requestPolicy: "network-only" })` |
-| offline | what was loaded stays on screen (the kit keeps it); actions that need the network are disabled, and an `Alert` with an icon next to them says why. No endless placeholders |
+| offline | what was loaded stays on screen (the kit keeps it); nothing loaded yet: the error row above, never the look of a signed-out person; actions that need the network are disabled, and an `Alert` with an icon next to them says why. No endless placeholders |
 | waiting for someone else (a code by email, an approval) | always a way out: resend after a countdown, change the data, go back |
 | submit in flight | the same `Button`, disabled, with a `Spinner` before the label |
 | wrong or stale address | "not found" in the product's voice, actions on the missing thing hidden, one way back |
@@ -107,7 +107,8 @@ deadline state — so every rule appears on some screenshot.
 
 ## Accessibility
 
-- Visible focus everywhere: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring` (the primitives have it). Solid, not `ring-ring/50`: at half strength the ring falls under the 3:1 contrast WCAG 2.2 AA asks of a focus mark.
+- Visible focus everywhere: `outline-none focus-visible:ring-[3px] focus-visible:ring-ring` (the primitives have it). Solid, not `ring-ring/50`: at half strength the ring falls under the 3:1 contrast WCAG 2.2 AA asks of a focus mark. A filled control (`Button`, `Badge`, a link with the logo) adds `focus-visible:ring-offset-2 focus-visible:ring-offset-background`: the ring has the accent's own colour and would melt into it without a gap. An invalid field takes `ring-destructive`, solid too. Windows high contrast drops the ring: `src/index.css` draws an outline there.
+- A pressed `Button` shrinks a little (`active:scale-[0.97]`, in the primitive). `aria-disabled` on it looks like `disabled` but keeps the keyboard focus: the handler refuses the click.
 - Menu items are 44 px tall on a touch screen (`pointer-coarse:min-h-11`, in the primitive): a finger needs the room a mouse does not.
 - The skip button of `AppShell` ("Skip to content", at least 24 px tall, in the
   product's language) moves the focus to `#content`; a `href="#content"` link would

@@ -141,7 +141,8 @@ export const shot = async (page: Page, name: string) => {
   await page.evaluate(() => {
     const focus = document.activeElement;
     (window as { protoShotAnchor?: Element | null }).protoShotAnchor =
-      focus && focus !== document.body
+      // The panel is hidden on a shot, so its own focus anchors nothing.
+      focus && focus !== document.body && !focus.closest("[data-proto-panel]")
         ? focus
         : window.scrollY === 0
           ? null

@@ -91,6 +91,8 @@ npm run check        # GraphQL types, routes, Biome, TypeScript
 npm run test:e2e     # the panel, the paths, the screenshots
 ```
 
+Both also scan for secrets with gitleaks when it is installed.
+
 ## Credits
 
 protokit grew out of [LiteFront](https://github.com/uxname/litefront) — its design system

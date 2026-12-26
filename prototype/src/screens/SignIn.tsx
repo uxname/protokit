@@ -42,7 +42,7 @@ export const SignIn: FC = () => {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center gap-6 bg-muted p-6 pt-[12vh] md:p-10 md:pt-[14vh]">
+    <main className="flex min-h-dvh flex-col items-center gap-6 bg-muted p-6 pt-[12vh] md:p-10 md:pt-[14vh]">
       <div className="flex items-center gap-2 font-semibold">
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <KeyRound className="size-4" />
@@ -51,7 +51,9 @@ export const SignIn: FC = () => {
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">Sign in</CardTitle>
+          <CardTitle className="text-xl">
+            <h1>Sign in</h1>
+          </CardTitle>
           <CardDescription>
             Sign in with your email and password
           </CardDescription>
@@ -63,6 +65,7 @@ export const SignIn: FC = () => {
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
+                  name="email"
                   type="email"
                   autoComplete="email"
                   required
@@ -74,6 +77,7 @@ export const SignIn: FC = () => {
                 <FieldLabel htmlFor="password">Password</FieldLabel>
                 <Input
                   id="password"
+                  name="password"
                   type="password"
                   autoComplete="current-password"
                   required
@@ -95,6 +99,6 @@ export const SignIn: FC = () => {
           </form>
         </CardContent>
       </Card>
-    </div>
+    </main>
   );
 };

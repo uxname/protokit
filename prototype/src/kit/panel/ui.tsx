@@ -9,9 +9,9 @@ export const Section: FC<{
   children: ReactNode;
 }> = ({ title, hint, children }) => (
   <section className="space-y-2">
-    <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+    <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
       {title}
-    </h3>
+    </h2>
     {children}
     {hint && (
       <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
@@ -23,8 +23,7 @@ export const Row: FC<{
   active?: boolean;
   onClick?: () => void;
   children: ReactNode;
-  className?: string;
-}> = ({ active, onClick, children, className }) => (
+}> = ({ active, onClick, children }) => (
   <button
     type="button"
     onClick={onClick}
@@ -32,7 +31,6 @@ export const Row: FC<{
     className={cn(
       "flex w-full items-center gap-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
       active ? "border-primary bg-primary/5" : "border-transparent",
-      className,
     )}
   >
     {children}
@@ -59,6 +57,13 @@ export const Avatar: FC<{ name: string; muted?: boolean }> = ({
       .slice(0, 2)
       .toUpperCase()}
   </span>
+);
+
+/** What an action answered. Always in the page, so a screen reader hears it change. */
+export const Note: FC<{ children?: string }> = ({ children }) => (
+  <p role="status" className="text-xs text-primary not-empty:mt-2">
+    {children}
+  </p>
 );
 
 export const timeAgo = (at: number, now: number): string => {

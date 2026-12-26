@@ -1,11 +1,13 @@
 import { FlaskConical, X } from "lucide-react";
 import {
   type FC,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { cn } from "@/lib/cn";
 import { people } from "@/spec";
 import { Button } from "@/ui/button";
@@ -42,6 +44,9 @@ const loadPlace = (): Place => {
     return fallback;
   }
 };
+/** How far an arrow key moves the panel, and the folded tab as a share of the height. */
+const STEP = 24;
+const TAB_STEP = 0.05;
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
 /**
@@ -109,6 +114,47 @@ export const ProtoPanel: FC = () => {
     return () => window.removeEventListener("resize", follow);
   }, []);
 
+  /** The focus goes along: into the opened panel, back to the tab of the folded one. */
+  const toggle = (on: boolean) => {
+    flushSync(() => setOpen(on));
+    box.current
+      ?.querySelector<HTMLElement>(on ? "[role=dialog]" : "button")
+      ?.focus();
+  };
+
+  // The keyboard's way to do what dragging does.
+  const moveTab = (e: ReactKeyboardEvent) => {
+    const next: Partial<Place> | undefined = {
+      ArrowUp: { y: clamp(place.y - TAB_STEP, 1) },
+      ArrowDown: { y: clamp(place.y + TAB_STEP, 1) },
+      ArrowLeft: { side: "left" as const },
+      ArrowRight: { side: "right" as const },
+    }[e.key];
+    if (!next) return;
+    e.preventDefault();
+    keep({ ...place, ...next });
+  };
+  const panelKeys = (e: ReactKeyboardEvent) => {
+    if (e.key === "Escape") return toggle(false);
+    // Arrows move the panel while it has the focus itself, not a control in it.
+    const shift = {
+      ArrowUp: [0, -STEP],
+      ArrowDown: [0, STEP],
+      ArrowLeft: [-STEP, 0],
+      ArrowRight: [STEP, 0],
+    }[e.key];
+    if (!shift || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    keep({
+      ...place,
+      panel: {
+        x: clamp(r.left + shift[0], window.innerWidth - r.width),
+        y: clamp(r.top + shift[1], window.innerHeight - r.height),
+      },
+    });
+  };
+
   const dragTab = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const tab = e.currentTarget;
     const r = tab.getBoundingClientRect();
@@ -172,7 +218,10 @@ export const ProtoPanel: FC = () => {
         <div
           role="dialog"
           aria-label={t.panel}
-          className="flex max-h-[min(640px,calc(100dvh-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl"
+          tabIndex={-1}
+          aria-keyshortcuts="Escape ArrowUp ArrowDown ArrowLeft ArrowRight"
+          onKeyDown={panelKeys}
+          className="flex max-h-[min(640px,calc(100dvh-2rem))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-2xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
         >
           {/* The header is the handle: the panel goes wherever it is out of the way. */}
           <header
@@ -187,7 +236,7 @@ export const ProtoPanel: FC = () => {
                 size="icon-sm"
                 variant="ghost"
                 aria-label={t.fold}
-                onClick={() => setOpen(false)}
+                onClick={() => toggle(false)}
               >
                 <X />
               </Button>
@@ -238,8 +287,10 @@ export const ProtoPanel: FC = () => {
           onClick={() => {
             // The release of a drag is not a press.
             if (dragged.current) dragged.current = false;
-            else setOpen(true);
+            else toggle(true);
           }}
+          onKeyDown={moveTab}
+          aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
           title={t.openPanel(name)}
           className={cn(
             "flex cursor-grab touch-none flex-col items-center gap-1 border bg-popover py-2 pr-1.5 pl-1 shadow-lg transition-colors outline-none select-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring active:cursor-grabbing",

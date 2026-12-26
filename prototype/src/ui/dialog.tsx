@@ -1,6 +1,7 @@
 import { XIcon } from "lucide-react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import * as React from "react";
+import { t } from "@/kit/i18n";
 import { cn } from "@/lib/cn";
 import { Button } from "@/ui/button";
 
@@ -71,8 +72,8 @@ function DialogContent({
             className="absolute top-4 right-4 rounded-md opacity-70 transition-opacity outline-none hover:opacity-100 focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >
             <XIcon />
-            {/* Local change: the product speaks Russian. */}
-            <span className="sr-only">Закрыть</span>
+            {/* Local change: the word comes in the product's language. */}
+            <span className="sr-only">{t.close}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>
@@ -110,7 +111,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Закрыть</Button>
+          <Button variant="outline">{t.close}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

@@ -129,7 +129,8 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    /* A word wider than its box breaks: enlarged text, a long name. */
+    @apply bg-background text-foreground wrap-break-word;
   }
 }
 
@@ -146,8 +147,26 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Set by the theme store for one repaint, so a theme switch does not fade in parts. */
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/*
+ * Windows high contrast (forced colours) drops box shadows, and the focus ring
+ * is one: draw a real outline there instead.
+ */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid highlight !important;
   }
 }
