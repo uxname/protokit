@@ -32,7 +32,9 @@ cd LiteStack/protokit/prototype && npm install && npm run dev
 
 To look at it without Node, from `LiteStack/protokit`:
 `docker compose up -d --build`, then http://localhost:3100 (`PROTOTYPE_PORT` changes
-the port). The image serves a static build.
+the port). The image serves a static build. It answers on this computer only; to open it
+on a phone in the same network, run `PROTOTYPE_HOST=0.0.0.0 docker compose up -d --build`
+and visit `http://<this computer's IP>:3100`.
 
 It starts as the smallest prototype that runs: the home page and the sign-in page.
 Sign in as `ada@example.com` / `analytical-engine`, or pick Ada in the panel's

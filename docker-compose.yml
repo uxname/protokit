@@ -9,5 +9,6 @@ services:
     build:
       context: prototype
     ports:
-      - "${PROTOTYPE_PORT:-3100}:80"
+      # This machine only. PROTOTYPE_HOST=0.0.0.0 opens it to the local network (a phone).
+      - "${PROTOTYPE_HOST:-127.0.0.1}:${PROTOTYPE_PORT:-3100}:80"
     restart: unless-stopped
